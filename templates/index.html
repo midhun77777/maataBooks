@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>MaataBooks — Voice Business Khata</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Sans+Telugu:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="top-header">
+      <div class="header-inner">
+        <button type="button" class="brand-btn" data-nav="home">
+          <span class="brand-icon" aria-hidden="true">MB</span>
+          <span>
+            <strong id="app-title" class="brand-name">MaataBooks</strong>
+            <small id="app-tagline" class="brand-tagline">Voice Business Khata</small>
+          </span>
+        </button>
+
+        <div class="header-controls">
+          <button
+            type="button"
+            id="theme-toggle-btn"
+            class="theme-btn"
+            aria-label="Switch background theme"
+          >
+            <span id="theme-toggle-label">Black</span>
+          </button>
+
+          <button
+            type="button"
+            id="open-settings-btn"
+            class="theme-btn"
+            aria-label="Settings"
+          >
+            ⚙ <span id="lbl-settings-btn">Settings</span>
+          </button>
+
+          <a href="{{ url_for('logout') }}" class="theme-btn" style="text-decoration:none;" id="header-logout-btn">
+            Logout
+          </a>
+
+          <div class="lang-group" role="group" aria-label="Language selector">
+            <button type="button" class="lang-btn active" data-lang="en">English</button>
+            <button type="button" class="lang-btn" data-lang="hi">हिन्दी</button>
+            <button type="button" class="lang-btn" data-lang="te">తెలుగు</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Global Loading / Toast Banner -->
+    <div id="loading-bar" class="loading-bar hidden" role="status">Loading…</div>
+    <div id="global-toast" class="toast hidden" role="status"></div>
+
+    <!-- Responsive Desktop + Mobile Body Grid -->
+    <div class="workspace-layout">
+      <!-- Desktop Left Sidebar (hidden on mobile) -->
+      <aside class="desktop-sidebar" aria-label="Desktop navigation">
+        <div class="sidebar-shop-card">
+          <small id="sidebar-shop-kicker" class="metric-label">My Shop</small>
+          <strong id="sidebar-shop-name" class="sidebar-shop-title">MaataBooks Book Store</strong>
+        </div>
+
+        <nav class="sidebar-nav">
+          <button type="button" class="side-nav-btn active" data-nav="home">
+            <span aria-hidden="true">🏠</span>
+            <span id="side-nav-home">Home</span>
+          </button>
+          <button type="button" class="side-nav-btn" data-nav="voice">
+            <span aria-hidden="true">🎤</span>
+            <span id="side-nav-voice">Speak</span>
+          </button>
+          <button type="button" class="side-nav-btn" data-nav="credit">
+            <span aria-hidden="true">👥</span>
+            <span id="side-nav-credit">Credit</span>
+          </button>
+          <button type="button" class="side-nav-btn" data-nav="history">
+            <span aria-hidden="true">📜</span>
+            <span id="side-nav-history">History</span>
+          </button>
+          <button type="button" class="side-nav-btn" data-nav="summary">
+            <span aria-hidden="true">📊</span>
+            <span id="side-nav-summary">Summary</span>
+          </button>
+        </nav>
+
+        <button type="button" id="sidebar-settings-btn" class="side-settings-btn">
+          <span aria-hidden="true">⚙️</span>
+          <span id="lbl-side-settings">Settings &amp; Themes</span>
+        </button>
+
+        <a href="{{ url_for('logout') }}" class="side-settings-btn" style="text-decoration:none; margin-top:0;">
+          <span aria-hidden="true">🚪</span>
+          <span>Logout ({{ current_user }})</span>
+        </a>
+      </aside>
+
+      <!-- Main Viewport -->
+      <main class="main-content">
+      <!-- 1. HOME DASHBOARD -->
+      <section id="screen-home" class="screen active">
+        <div class="section-head">
+          <div>
+            <h2 id="home-greeting" class="page-title">Namaste, Shopkeeper</h2>
+            <p id="home-subgreeting" class="page-subtitle">
+              Record today’s business simply by speaking
+            </p>
+          </div>
+        </div>
+
+        <button type="button" class="hero-voice-btn" data-nav="voice">
+          <span class="hero-mic-circle" aria-hidden="true">🎤</span>
+          <span class="hero-voice-text">
+            <strong id="home-cta-title">Tap &amp; Speak Transaction</strong>
+            <small id="home-cta-hint">Speak in Telugu, Hindi or English</small>
+          </span>
+          <span class="hero-arrow" aria-hidden="true">→</span>
+        </button>
+
+        <div class="metrics-grid">
+          <div class="metric-card">
+            <span id="lbl-today-sales" class="metric-label">Today's Sales</span>
+            <strong id="val-today-sales" class="metric-value">₹0</strong>
+          </div>
+          <div class="metric-card">
+            <span id="lbl-today-expenses" class="metric-label">Today's Expenses</span>
+            <strong id="val-today-expenses" class="metric-value">₹0</strong>
+          </div>
+          <button type="button" class="metric-card metric-clickable" data-nav="credit">
+            <span id="lbl-pending-credit" class="metric-label">Pending Credit</span>
+            <strong id="val-pending-credit" class="metric-value">₹0</strong>
+            <small id="val-owing-count" class="metric-sub">0 customers owe</small>
+          </button>
+          <button type="button" class="metric-card metric-clickable" data-nav="summary">
+            <span id="lbl-net-cash" class="metric-label">Today's Net</span>
+            <strong id="val-net-cash" class="metric-value">₹0</strong>
+            <small id="lbl-net-link" class="metric-sub">Summary →</small>
+          </button>
+        </div>
+
+        <div class="card">
+          <p id="lbl-quick-questions" class="card-kicker">Ask Your Khata</p>
+          <div id="quick-questions-list" class="chip-list"></div>
+        </div>
+
+        <div class="desktop-two-col">
+          <div class="card">
+            <div class="card-header">
+              <h3 id="lbl-top-credit" class="card-title">Pending Customer Credit</h3>
+              <button type="button" class="link-btn" data-nav="credit" id="home-view-credit">
+                View all →
+              </button>
+            </div>
+            <div id="home-credit-list" class="list-stack"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3 id="lbl-recent-tx" class="card-title">Recent Activity</h3>
+              <button type="button" class="link-btn" data-nav="history" id="home-view-history">
+                View all →
+              </button>
+            </div>
+            <div id="home-recent-list" class="list-stack"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. VOICE TRANSACTION SCREEN -->
+      <section id="screen-voice" class="screen">
+        <div class="card-header">
+          <div>
+            <h2 id="voice-title" class="page-title">Voice Assistant</h2>
+            <p id="voice-subtitle" class="page-subtitle">
+              Record sales, expenses, credit, payments or ask a question
+            </p>
+          </div>
+          <button type="button" id="toggle-tts-btn" class="pill-btn">
+            🔊 <span id="tts-label">Voice Reply On</span>
+          </button>
+        </div>
+
+        <div id="mic-unavailable-box" class="alert-box hidden">
+          <strong id="mic-unavail-title">Microphone unavailable</strong>
+          <p id="mic-unavail-desc">Use manual typing below or try sample buttons.</p>
+        </div>
+
+        <div class="card voice-stage">
+          <button
+            type="button"
+            id="main-mic-btn"
+            class="big-mic-btn"
+            aria-label="Tap and speak"
+          >
+            <span aria-hidden="true">🎤</span>
+          </button>
+
+          <div id="voice-wave" class="voice-wave hidden" aria-hidden="true">
+            <span></span><span></span><span></span><span></span><span></span>
+          </div>
+
+          <p id="mic-status-title" class="mic-title">Tap and speak</p>
+          <p id="mic-status-hint" class="mic-hint">
+            Example: "Today I sold goods worth 2,000 rupees"
+          </p>
+
+          <div id="transcript-box" class="transcript-box hidden">
+            <small class="transcript-label">Speech Transcript</small>
+            <p id="transcript-text" class="transcript-text"></p>
+          </div>
+
+          <button type="button" id="toggle-manual-btn" class="text-toggle-btn">
+            ⌨️ <span id="toggle-manual-label">Type instead (if noisy or no mic)</span>
+          </button>
+
+          <form id="manual-form" class="manual-form hidden">
+            <textarea
+              id="manual-input"
+              rows="2"
+              placeholder='Type transaction or question, e.g. "Ravi took 500 on credit"'
+            ></textarea>
+            <button type="submit" id="manual-submit-btn" class="primary-btn">
+              Understand &amp; Review
+            </button>
+          </form>
+        </div>
+
+        <!-- Unclear Speech Recovery -->
+        <div id="unclear-box" class="card border-strong hidden">
+          <h3 id="unclear-title" class="card-title">Sorry, could not understand clearly</h3>
+          <p id="unclear-desc" class="page-subtitle">
+            Please repeat clearly or type below.
+          </p>
+          <div class="btn-row">
+            <button type="button" id="unclear-retry-btn" class="primary-btn">
+              Tap to Repeat
+            </button>
+            <button type="button" id="unclear-type-btn" class="secondary-btn">
+              Type instead
+            </button>
+          </div>
+        </div>
+
+        <!-- Query Answer Box -->
+        <div id="query-answer-box" class="card border-strong hidden">
+          <div class="card-header">
+            <span id="answer-kicker" class="card-kicker">Khata Answer</span>
+            <button type="button" id="replay-answer-btn" class="pill-btn">
+              🔊 <span id="replay-answer-label">Read Aloud</span>
+            </button>
+          </div>
+          <p id="answer-headline" class="answer-headline"></p>
+          <p id="answer-value" class="answer-value"></p>
+          <p id="answer-spoken" class="answer-spoken"></p>
+          <p id="answer-detail" class="page-subtitle"></p>
+        </div>
+
+        <!-- Confirmation Panel (Never auto-saved) -->
+        <div id="confirm-panel" class="card border-strong hidden">
+          <div class="card-header">
+            <div>
+              <h3 id="confirm-title" class="card-title">Please Confirm Before Saving</h3>
+              <p id="confirm-subtitle" class="page-subtitle">
+                We never save anything until you confirm
+              </p>
+            </div>
+            <button type="button" id="confirm-close-btn" class="icon-btn" aria-label="Cancel">
+              ✕
+            </button>
+          </div>
+
+          <div id="voice-confirm-listening" class="status-pill hidden">
+            🎤 <span id="voice-confirm-listening-text">Listening for "Yes" or "Cancel"…</span>
+          </div>
+
+          <div id="drafts-container" class="drafts-stack"></div>
+
+          <p id="say-yes-hint" class="center-hint">Say "Yes" or tap Confirm below</p>
+
+          <div class="btn-row">
+            <button type="button" id="confirm-save-btn" class="primary-btn">
+              Confirm &amp; Save
+            </button>
+            <button type="button" id="confirm-cancel-btn" class="secondary-btn">
+              Cancel
+            </button>
+          </div>
+        </div>
+
+        <!-- Voice Assistant Conversation Feed -->
+        <div id="voice-chat-card" class="card hidden">
+          <div class="card-header">
+            <span id="lbl-voice-chat" class="card-kicker" style="margin-bottom:0;">Assistant Conversation</span>
+            <button type="button" id="clear-chat-btn" class="icon-btn">Clear</button>
+          </div>
+          <div id="voice-chat-log" class="voice-chat-log"></div>
+        </div>
+
+        <!-- Sample Voice Utterances -->
+        <div class="card">
+          <p id="lbl-try-samples" class="card-kicker">Try a sample voice command:</p>
+          <div id="voice-samples-list" class="chip-list"></div>
+        </div>
+      </section>
+
+      <!-- 3. CUSTOMER CREDIT MANAGEMENT -->
+      <section id="screen-credit" class="screen">
+        <div class="card-header">
+          <h2 id="credit-title" class="page-title">Customer Credit (Udhar)</h2>
+          <button type="button" id="open-add-customer-btn" class="primary-btn compact">
+            + <span id="lbl-add-customer">Add Customer</span>
+          </button>
+        </div>
+
+        <div class="card summary-banner">
+          <div>
+            <span id="lbl-credit-total-pending" class="metric-label">Total Pending Credit</span>
+            <strong id="val-credit-total-pending" class="big-num">₹0</strong>
+          </div>
+          <div class="right-align">
+            <strong id="val-credit-active-count" class="mid-num">0</strong>
+            <small id="lbl-credit-active" class="metric-sub">Customers with balance</small>
+          </div>
+        </div>
+
+        <input
+          type="search"
+          id="credit-search-input"
+          class="search-input"
+          placeholder="Search customer name…"
+        />
+
+        <div id="credit-customers-list" class="list-stack"></div>
+      </section>
+
+      <!-- 4. TRANSACTION HISTORY -->
+      <section id="screen-history" class="screen">
+        <h2 id="history-title" class="page-title">Transaction History</h2>
+
+        <input
+          type="search"
+          id="history-search-input"
+          class="search-input"
+          placeholder="Search by customer, note or amount…"
+        />
+
+        <div id="history-type-filters" class="filter-row"></div>
+        <div id="history-date-filters" class="filter-row"></div>
+        <div id="history-list" class="list-stack"></div>
+      </section>
+
+      <!-- 5. DAILY & WEEKLY SUMMARIES -->
+      <section id="screen-summary" class="screen">
+        <div class="card-header">
+          <h2 id="summary-title" class="page-title">Business Summary</h2>
+          <button type="button" id="read-summary-btn" class="primary-btn compact">
+            🔊 <span id="lbl-read-summary">Read Summary Aloud</span>
+          </button>
+        </div>
+
+        <div class="segmented-control">
+          <button type="button" id="period-daily-btn" class="seg-btn active">
+            Daily (Today)
+          </button>
+          <button type="button" id="period-weekly-btn" class="seg-btn">
+            Weekly (7 Days)
+          </button>
+        </div>
+
+        <div class="metrics-grid">
+          <div class="metric-card">
+            <span id="lbl-sum-sales" class="metric-label">Total Sales</span>
+            <strong id="val-sum-sales" class="metric-value">₹0</strong>
+          </div>
+          <div class="metric-card">
+            <span id="lbl-sum-expenses" class="metric-label">Total Expenses</span>
+            <strong id="val-sum-expenses" class="metric-value">₹0</strong>
+          </div>
+          <div class="metric-card">
+            <span id="lbl-sum-credit-given" class="metric-label">Credit Given</span>
+            <strong id="val-sum-credit-given" class="metric-value">₹0</strong>
+          </div>
+          <div class="metric-card">
+            <span id="lbl-sum-credit-collected" class="metric-label">Credit Collected</span>
+            <strong id="val-sum-credit-collected" class="metric-value">₹0</strong>
+          </div>
+        </div>
+
+        <div class="net-highlight-card">
+          <span id="lbl-sum-net">Net Cash Flow</span>
+          <strong id="val-sum-net">₹0</strong>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3 id="lbl-seven-day-trend" class="card-title">7-Day Sales vs Expenses</h3>
+            <div class="legend">
+              <span><i class="dot dot-solid"></i> <em id="legend-sale">Sale</em></span>
+              <span><i class="dot dot-muted"></i> <em id="legend-expense">Expense</em></span>
+            </div>
+          </div>
+          <div id="weekly-chart" class="bar-chart"></div>
+          <div id="weekly-day-table" class="day-breakdown-list"></div>
+        </div>
+
+        <div class="card">
+          <h3 id="lbl-pilot-title" class="card-title">Voice Assistant Reliability</h3>
+          <p id="lbl-pilot-desc" class="page-subtitle">
+            Tracks voice confirmations and duplicate prevention
+          </p>
+          <div class="metrics-grid">
+            <div class="sub-metric">
+              <span id="lbl-voice-rate" class="metric-label">Voice Confirmed</span>
+              <strong id="val-voice-rate" class="mid-num">100%</strong>
+            </div>
+            <div class="sub-metric">
+              <span id="lbl-dup-blocked" class="metric-label">Duplicates Caught</span>
+              <strong id="val-dup-blocked" class="mid-num">0</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <a href="/api/export.csv" id="export-csv-btn" class="secondary-btn link-center">
+            ⬇ <span id="lbl-export-csv">Download CSV Backup</span>
+          </a>
+          <button type="button" id="clear-all-btn" class="danger-btn">
+            🗑 <span id="lbl-clear-all">Clear All Data</span>
+          </button>
+          <button type="button" id="reset-demo-btn" class="secondary-btn">
+            ↺ <span id="lbl-reset-demo">Load Sample Data</span>
+          </button>
+        </div>
+      </section>
+    </main>
+    </div>
+
+    <!-- Bottom Navigation (Mobile) -->
+    <nav class="bottom-nav" aria-label="Primary navigation">
+      <button type="button" class="nav-btn active" data-nav="home">
+        <span aria-hidden="true">🏠</span>
+        <span id="nav-home">Home</span>
+      </button>
+      <button type="button" class="nav-btn" data-nav="credit">
+        <span aria-hidden="true">👥</span>
+        <span id="nav-credit">Credit</span>
+      </button>
+      <button type="button" class="nav-btn nav-voice" data-nav="voice">
+        <span class="nav-mic-orb" aria-hidden="true">🎤</span>
+        <span id="nav-voice">Speak</span>
+      </button>
+      <button type="button" class="nav-btn" data-nav="history">
+        <span aria-hidden="true">📜</span>
+        <span id="nav-history">History</span>
+      </button>
+      <button type="button" class="nav-btn" data-nav="summary">
+        <span aria-hidden="true">📊</span>
+        <span id="nav-summary">Summary</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- MODAL: Settings & Themes -->
+  <div id="modal-settings" class="modal-backdrop hidden">
+    <div class="modal-card modal-wide">
+      <div class="card-header">
+        <h3 id="modal-settings-title" class="card-title">Settings &amp; Themes</h3>
+        <button type="button" class="icon-btn" data-close-modal="modal-settings">✕</button>
+      </div>
+      <div class="modal-form">
+        <label for="setting-shop-name" id="lbl-setting-shop">Shop Name</label>
+        <input type="text" id="setting-shop-name" placeholder="e.g. Sri Vidya Book Store" />
+
+        <label id="lbl-setting-theme">Choose Theme</label>
+        <div class="theme-grid" id="settings-theme-grid">
+          <button type="button" class="theme-swatch" data-theme-choice="light">
+            <span class="swatch-dot" style="background:#ffffff; border-color:#0a0a0a;"></span>
+            <span id="swatch-light">Light</span>
+          </button>
+          <button type="button" class="theme-swatch" data-theme-choice="black">
+            <span class="swatch-dot" style="background:#000000; border-color:#ffffff;"></span>
+            <span id="swatch-black">Black</span>
+          </button>
+          <button type="button" class="theme-swatch" data-theme-choice="emerald">
+            <span class="swatch-dot" style="background:#065f46; border-color:#047857;"></span>
+            <span id="swatch-emerald">Emerald</span>
+          </button>
+          <button type="button" class="theme-swatch" data-theme-choice="midnight">
+            <span class="swatch-dot" style="background:#0f172a; border-color:#38bdf8;"></span>
+            <span id="swatch-midnight">Midnight</span>
+          </button>
+        </div>
+
+        <label id="lbl-setting-textsize">Text Size (Desktop &amp; Mobile)</label>
+        <div class="segmented-control">
+          <button type="button" class="seg-btn active" id="textsize-normal-btn" data-textsize="normal">
+            Normal
+          </button>
+          <button type="button" class="seg-btn" id="textsize-large-btn" data-textsize="large">
+            Large
+          </button>
+        </div>
+
+        <label class="toggle-row">
+          <input type="checkbox" id="setting-tts-check" checked />
+          <span id="lbl-setting-tts">Speak confirmation &amp; answers aloud</span>
+        </label>
+
+        <label class="toggle-row">
+          <input type="checkbox" id="setting-autoconfirm-check" checked />
+          <span id="lbl-setting-autoconfirm">Listen for voice "Yes / Cancel" after read-back</span>
+        </label>
+
+        <button type="button" id="btn-save-settings" class="primary-btn">
+          Save Settings
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Add Customer -->
+  <div id="modal-add-customer" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="card-header">
+        <h3 id="modal-cust-title" class="card-title">Add Customer</h3>
+        <button type="button" class="icon-btn" data-close-modal="modal-add-customer">✕</button>
+      </div>
+      <form id="form-add-customer" class="modal-form">
+        <label for="new-cust-name" id="lbl-cust-name">Customer Name</label>
+        <input type="text" id="new-cust-name" required />
+        <label for="new-cust-phone" id="lbl-cust-phone">Phone (optional)</label>
+        <input type="tel" id="new-cust-phone" />
+        <button type="submit" id="btn-save-customer" class="primary-btn">Save Customer</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Quick Credit / Payment -->
+  <div id="modal-quick-credit" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="card-header">
+        <div>
+          <h3 id="quick-cust-name" class="card-title">Customer</h3>
+          <p id="quick-cust-sub" class="page-subtitle"></p>
+        </div>
+        <button type="button" class="icon-btn" data-close-modal="modal-quick-credit">✕</button>
+      </div>
+      <form id="form-quick-credit" class="modal-form">
+        <label for="quick-amount" id="lbl-quick-amount">Enter amount in ₹</label>
+        <input type="number" id="quick-amount" min="1" required />
+        <label for="quick-note" id="lbl-quick-note">Details / Note</label>
+        <input type="text" id="quick-note" />
+        <button type="submit" id="btn-quick-save" class="primary-btn">Confirm &amp; Save</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Edit Transaction -->
+  <div id="modal-edit-tx" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="card-header">
+        <h3 id="modal-edit-title" class="card-title">Edit Transaction</h3>
+        <button type="button" class="icon-btn" data-close-modal="modal-edit-tx">✕</button>
+      </div>
+      <form id="form-edit-tx" class="modal-form">
+        <label for="edit-type" id="lbl-edit-type">Type</label>
+        <select id="edit-type">
+          <option value="sale">Sale</option>
+          <option value="expense">Expense</option>
+          <option value="credit">Credit</option>
+          <option value="payment">Payment</option>
+        </select>
+        <label for="edit-amount" id="lbl-edit-amount">Amount (₹)</label>
+        <input type="number" id="edit-amount" min="1" required />
+        <label for="edit-customer" id="lbl-edit-customer">Customer Name</label>
+        <input type="text" id="edit-customer" />
+        <label for="edit-date" id="lbl-edit-date">Date</label>
+        <input type="date" id="edit-date" required />
+        <label for="edit-note" id="lbl-edit-note">Details / Note</label>
+        <input type="text" id="edit-note" />
+        <button type="submit" id="btn-edit-save" class="primary-btn">Save Changes</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Delete Confirmation -->
+  <div id="modal-delete-tx" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h3 id="modal-del-title" class="card-title">Delete Transaction?</h3>
+      <p id="modal-del-desc" class="page-subtitle">
+        This will remove the record and update customer credit and totals.
+      </p>
+      <div id="modal-del-preview" class="transcript-box"></div>
+      <div class="btn-row">
+        <button type="button" id="btn-confirm-delete" class="danger-btn">Delete</button>
+        <button type="button" class="secondary-btn" data-close-modal="modal-delete-tx" id="btn-cancel-delete">
+          Cancel
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='style.js') }}"></script>
+</body>
+</html>

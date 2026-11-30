@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Sign In — MaataBooks Book Store Khata</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Sans+Telugu:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+  <style>
+    .login-wrap {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 16px;
+    }
+    .login-card {
+      width: 100%;
+      max-width: 430px;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .login-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .login-form {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .login-form label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+    }
+    .login-form input {
+      width: 100%;
+      background-color: var(--bg-page);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 13px;
+      font-size: 15px;
+    }
+    .demo-hint {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 12px;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="login-wrap">
+    <div class="login-card">
+      <div class="card-header" style="margin-bottom:0;">
+        <div class="login-brand">
+          <span class="brand-icon" aria-hidden="true">MB</span>
+          <div>
+            <strong class="brand-name" style="font-size:18px;">MaataBooks</strong>
+            <small class="brand-tagline">Voice Book Store Khata</small>
+          </div>
+        </div>
+        <button type="button" id="login-theme-btn" class="theme-btn">Theme</button>
+      </div>
+
+      <div class="segmented-control">
+        <button type="button" id="tab-login" class="seg-btn {{ 'active' if mode != 'register' else '' }}">
+          Sign In
+        </button>
+        <button type="button" id="tab-register" class="seg-btn {{ 'active' if mode == 'register' else '' }}">
+          New Account
+        </button>
+      </div>
+
+      {% if error %}
+      <div class="dup-box" role="alert">{{ error }}</div>
+      {% endif %}
+
+      <!-- Sign In Form -->
+      <form id="form-login" method="POST" action="{{ url_for('login') }}" class="login-form {{ 'hidden' if mode == 'register' else '' }}">
+        <div>
+          <label for="login-username">Username or Phone</label>
+          <input type="text" id="login-username" name="username" required placeholder="e.g. owner" autocomplete="username" />
+        </div>
+        <div>
+          <label for="login-password">PIN or Password</label>
+          <input type="password" id="login-password" name="password" required placeholder="••••" autocomplete="current-password" />
+        </div>
+        <button type="submit" class="primary-btn">Sign In to Shop</button>
+
+        <div class="demo-hint">
+          <div>
+            <strong>Demo Shop Login</strong><br />
+            User: <code>owner</code> • PIN: <code>1234</code>
+          </div>
+          <button type="button" id="fill-demo-btn" class="pill-btn">Fill Demo</button>
+        </div>
+      </form>
+
+      <!-- Register Form -->
+      <form id="form-register" method="POST" action="{{ url_for('register') }}" class="login-form {{ '' if mode == 'register' else 'hidden' }}">
+        <div>
+          <label for="reg-shop">Book Store Name</label>
+          <input type="text" id="reg-shop" name="shop_name" required placeholder="e.g. Sri Vidya Book Store" />
+        </div>
+        <div>
+          <label for="reg-username">Username or Phone</label>
+          <input type="text" id="reg-username" name="username" required placeholder="e.g. 9848012345" autocomplete="username" />
+        </div>
+        <div>
+          <label for="reg-password">Create 4+ Digit PIN / Password</label>
+          <input type="password" id="reg-password" name="password" minlength="4" required placeholder="At least 4 characters" autocomplete="new-password" />
+        </div>
+        <button type="submit" class="primary-btn">Create Shop Account</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const themes = ['light', 'black', 'emerald', 'midnight'];
+      let current = localStorage.getItem('maatabooks_theme') || 'light';
+      if (!themes.includes(current)) current = 'light';
+      document.documentElement.setAttribute('data-theme', current);
+      const size = localStorage.getItem('maatabooks_textsize') || 'normal';
+      document.documentElement.setAttribute('data-textsize', size);
+
+      document.getElementById('login-theme-btn').onclick = () => {
+        current = themes[(themes.indexOf(current) + 1) % themes.length];
+        document.documentElement.setAttribute('data-theme', current);
+        localStorage.setItem('maatabooks_theme', current);
+      };
+
+      const tabLogin = document.getElementById('tab-login');
+      const tabReg = document.getElementById('tab-register');
+      const formLogin = document.getElementById('form-login');
+      const formReg = document.getElementById('form-register');
+
+      tabLogin.onclick = () => {
+        tabLogin.classList.add('active');
+        tabReg.classList.remove('active');
+        formLogin.classList.remove('hidden');
+        formReg.classList.add('hidden');
+      };
+      tabReg.onclick = () => {
+        tabReg.classList.add('active');
+        tabLogin.classList.remove('active');
+        formReg.classList.remove('hidden');
+        formLogin.classList.add('hidden');
+      };
+
+      document.getElementById('fill-demo-btn').onclick = () => {
+        document.getElementById('login-username').value = 'owner';
+        document.getElementById('login-password').value = '1234';
+      };
+    })();
+  </script>
+</body>
+</html>
